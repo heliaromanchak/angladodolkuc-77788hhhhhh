@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SMB Phone Packages</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:-apple-system, sans-serif;
+background:#ffffff;
+color:#111;
+}
+
+/* header */
+
+header{
+text-align:center;
+padding:20px;
+font-size:22px;
+font-weight:600;
+}
+
+/* grid */
+
+.products{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+padding:15px;
+}
+
+/* card */
+
+.card{
+background:#fff;
+border-radius:18px;
+padding:15px;
+box-shadow:0 8px 20px rgba(0,0,0,0.06);
+transition:.3s;
+cursor:pointer;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+
+.card img{
+width:100%;
+height:150px;
+object-fit:contain;
+}
+
+.card h3{
+font-size:14px;
+margin:8px 0;
+}
+
+.card p{
+font-size:12px;
+color:#666;
+margin-bottom:10px;
+}
+
+/* colors */
+
+.colors{
+display:flex;
+justify-content:center;
+gap:6px;
+margin-bottom:8px;
+}
+
+.colors span{
+width:14px;
+height:14px;
+border-radius:50%;
+border:2px solid #ddd;
+cursor:pointer;
+}
+
+.colors span.active{
+border:2px solid black;
+}
+
+/* memory */
+
+.memory{
+display:flex;
+justify-content:center;
+gap:6px;
+}
+
+.memory span{
+font-size:11px;
+padding:4px 6px;
+border-radius:8px;
+background:#f2f2f2;
+cursor:pointer;
+}
+
+.memory span.active{
+background:black;
+color:white;
+}
+
+/* bottom nav */
+
+.nav{
+position:fixed;
+bottom:0;
+width:100%;
+background:white;
+display:flex;
+justify-content:space-around;
+padding:12px 0;
+box-shadow:0 -4px 12px rgba(0,0,0,0.1);
+}
+
+.nav i{
+font-size:20px;
+cursor:pointer;
+}
+
+/* cart count */
+
+.cart-count{
+position:absolute;
+top:-5px;
+right:-10px;
+background:red;
+color:white;
+font-size:10px;
+padding:2px 5px;
+border-radius:50%;
+}
+
+/* cart modal */
+
+.cart-modal{
+position:fixed;
+bottom:-100%;
+left:0;
+width:100%;
+background:white;
+border-radius:20px 20px 0 0;
+padding:20px;
+transition:.4s;
+}
+
+.cart-modal.show{
+bottom:0;
+}
+
+.cart-item{
+display:flex;
+gap:10px;
+margin-bottom:10px;
+}
+
+.cart-item img{
+width:50px;
+}
+
+/* checkout */
+
+.checkout{
+margin-top:15px;
+background:black;
+color:white;
+padding:14px;
+border:none;
+width:100%;
+border-radius:12px;
+}
+
+/* overlay */
+
+.overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:white;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+opacity:0;
+pointer-events:none;
+transition:.3s;
+}
+
+.overlay.show{
+opacity:1;
+pointer-events:auto;
+}
+
+.check{
+font-size:100px;
+color:#00ffcc;
+text-shadow:0 0 20px #00ffcc;
+}
+
+.truck{
+font-size:60px;
+margin-top:20px;
+transform:translateX(-100vw);
+animation:drive 2s forwards;
+}
+
+@keyframes drive{
+to{transform:translateX(0);}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>SMB Phone Packages</header>
+
+<section class="products" id="products"></section>
+
+<!-- NAV -->
+
+<div class="nav">
+<i class="fa-solid fa-house"></i>
+<i class="fa-solid fa-magnifying-glass"></i>
+
+<div style="position:relative">
+<i class="fa-solid fa-cart-shopping" onclick="openCart()"></i>
+<span class="cart-count" id="count">0</span>
+</div>
+</div>
+
+<!-- CART -->
+
+<div class="cart-modal" id="cartModal">
+<h3>Your Cart</h3>
+<div id="cartItems"></div>
+<button class="checkout" onclick="checkout()">✔</button>
+</div>
+
+<!-- OVERLAY -->
+
+<div class="overlay" id="overlay">
+<div class="check">✔</div>
+<i class="fa-solid fa-truck truck"></i>
+</div>
+
+<script>
+
+const phones=[
+
+{
+img:"https://i.pinimg.com/736x/eb/98/d7/eb98d7e3e04d9373ef4e06822c8ed115.jpg",
+name:"Samsung Galaxy S24",
+desc:"Compact flagship with sleek modern design."
+},
+
+{
+img:"https://i.pinimg.com/736x/52/97/e7/5297e71030c1403b0c103633d3c74855.jpg",
+name:"Samsung Galaxy Z Flip",
+desc:"Stylish fold-inspired smartphone experience."
+},
+
+{
+img:"https://i.pinimg.com/1200x/0c/f5/0b/0cf50b65d5cfe46448a64958f530bb3c.jpg",
+name:"Samsung Galaxy A Series",
+desc:"Balanced performance in a modern everyday device."
+},
+
+{
+img:"https://i.pinimg.com/736x/7e/0d/39/7e0d398224c252c3fbe18ed1d512bd1e.jpg",
+name:"Samsung Galaxy Neo",
+desc:"Clean design with lightweight comfortable feel."
+},
+
+{
+img:"https://i.pinimg.com/736x/9a/35/44/9a354481ff7c5b1ec6856a8113012cb5.jpg",
+name:"Samsung Galaxy Lite",
+desc:"Minimalist phone for simple daily usage."
+},
+
+{
+img:"https://i.pinimg.com/736x/86/76/f1/8676f1271d1af20142e8e9d116718708.jpg",
+name:"Samsung Galaxy Core",
+desc:"Compact form factor with smooth usability."
+}
+
+]
+
+let cart=[]
+
+const container=document.getElementById("products")
+
+phones.forEach(phone=>{
+
+const card=document.createElement("div")
+card.className="card"
+
+card.innerHTML=`
+<img src="${phone.img}">
+<h3>${phone.name}</h3>
+<p>${phone.desc}</p>
+
+<div class="colors">
+<span style="background:#000" onclick="color(this,event)"></span>
+<span style="background:#ccc" onclick="color(this,event)"></span>
+<span style="background:#7aaeff" onclick="color(this,event)"></span>
+</div>
+
+<div class="memory">
+<span onclick="mem(this,event)">256</span>
+<span onclick="mem(this,event)">512</span>
+<span onclick="mem(this,event)">1TB</span>
+<span onclick="mem(this,event)">2TB</span>
+</div>
+`
+
+card.onclick=()=>{
+
+const selectedMemory=card.querySelector(".memory .active")
+
+if(!selectedMemory){
+alert("Select memory first")
+return
+}
+
+cart.push({
+img:phone.img,
+name:phone.name,
+memory:selectedMemory.innerText
+})
+
+updateCart()
+}
+
+container.appendChild(card)
+
+})
+
+function color(el,e){
+e.stopPropagation()
+el.parentElement.querySelectorAll("span").forEach(s=>s.classList.remove("active"))
+el.classList.add("active")
+}
+
+function mem(el,e){
+e.stopPropagation()
+el.parentElement.querySelectorAll("span").forEach(s=>s.classList.remove("active"))
+el.classList.add("active")
+}
+
+function updateCart(){
+
+document.getElementById("count").innerText=cart.length
+
+const list=document.getElementById("cartItems")
+list.innerHTML=""
+
+cart.forEach(i=>{
+list.innerHTML+=`
+<div class="cart-item">
+<img src="${i.img}">
+${i.name} (${i.memory})
+</div>`
+})
+
+}
+
+function openCart(){
+document.getElementById("cartModal").classList.toggle("show")
+}
+
+function checkout(){
+
+document.getElementById("overlay").classList.add("show")
+
+confetti({
+particleCount:200,
+spread:120
+})
+
+setTimeout(()=>{
+document.getElementById("overlay").classList.remove("show")
+},3000)
+
+}
+
+</script>
+
+</body>
+</html>
